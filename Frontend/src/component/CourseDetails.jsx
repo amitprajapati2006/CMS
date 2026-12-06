@@ -14,7 +14,7 @@ function CourseDetails() {
 
   // Fetch course details
   useEffect(() => {
-    fetch("http://127.0.0.1:8000/api/courses/")
+    fetch("https://cms-wp6l.onrender.com/api/courses/")
       .then((response) => {
         if (!response.ok) {
           throw new Error("Failed to fetch courses");
@@ -62,7 +62,7 @@ function CourseDetails() {
       setEnrolling(true);
 
       const response = await fetch(
-        "http://127.0.0.1:8000/api/enroll-course/",
+        "https://cms-wp6l.onrender.com/api/enroll-course/",
         {
           method: "POST",
           headers: {
