@@ -18,7 +18,7 @@ function Home() {
 
   // Load courses from Django database
   useEffect(() => {
-    fetch("http://127.0.0.1:8000/api/courses/")
+    fetch("https://cms-wp6l.onrender.com/api/courses/")
       .then((response) => {
         if (!response.ok) {
           throw new Error("Courses load failed");

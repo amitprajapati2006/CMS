@@ -14,6 +14,8 @@ import {
   Trash2
 } from "lucide-react";
 
+const API_URL = "https://cms-wp6l.onrender.com/api";
+
 function Dashboard() {
   const [courses, setCourses] = useState([]);
   const [enrollments, setEnrollments] = useState([]);
@@ -36,7 +38,7 @@ function Dashboard() {
     }
 
     fetch(
-      `http://127.0.0.1:8000/api/student-profile/?student_id=${studentId}`
+      `${API_URL}/student-profile/?student_id=${studentId}`
     )
       .then((res) => {
         if (!res.ok) throw new Error("Profile loading failed");
@@ -62,8 +64,11 @@ function Dashboard() {
 
   // Load Available Courses
   useEffect(() => {
-    fetch("http://127.0.0.1:8000/api/courses/")
-      .then((res) => res.json())
+    fetch(`${API_URL}/courses/`)
+      .then((res) => {
+        if (!res.ok) throw new Error("Courses loading failed");
+        return res.json();
+      })
       .then((data) => setCourses(data))
       .catch((error) => console.log(error))
       .finally(() => setLoading(false));
@@ -77,7 +82,7 @@ function Dashboard() {
     }
 
     fetch(
-      `http://127.0.0.1:8000/api/my-enrollments/?student_id=${studentId}`
+      `${API_URL}/my-enrollments/?student_id=${studentId}`
     )
       .then((res) => {
         if (!res.ok) throw new Error("Enrollment loading failed");
@@ -160,7 +165,7 @@ function Dashboard() {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/api/update-student/",
+        `${API_URL}/update-student/`,
         {
           method: "PUT",
           headers: {
@@ -209,8 +214,6 @@ function Dashboard() {
   };
 
   // Delete Account
-  
-  // Delete Account
   const handleDelete = async () => {
     const result = await Swal.fire({
       icon: "warning",
@@ -227,7 +230,7 @@ function Dashboard() {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/api/delete-student/",
+        `${API_URL}/delete-student/`,
         {
           method: "DELETE",
           headers: {
@@ -264,8 +267,6 @@ function Dashboard() {
       });
     }
   };
-
-
 
   return (
     <div className="min-h-screen bg-slate-100">

@@ -3,7 +3,7 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { BookOpen, Plus, Edit, Trash2 } from "lucide-react";
 
-const API = "http://127.0.0.1:8000/api";
+const API =  "https://cms-wp6l.onrender.com/api";
 
 function CourseManagement() {
   const [courses, setCourses] = useState([]);

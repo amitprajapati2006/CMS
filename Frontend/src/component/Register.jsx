@@ -18,6 +18,8 @@ import {
   ShieldCheck
 } from "lucide-react";
 
+const API = "https://cms-wp6l.onrender.com/api";
+
 function Register() {
 
   const [searchParams] = useSearchParams();
@@ -45,7 +47,7 @@ function Register() {
 
   // Fetch courses from Django database
   useEffect(() => {
-    fetch("http://127.0.0.1:8000/api/courses/")
+    fetch(`${API}/courses/`)
       .then((response) => {
         if (!response.ok) {
           throw new Error("Unable to fetch courses");
@@ -98,7 +100,7 @@ function Register() {
     try {
 
       const response = await fetch(
-        "http://127.0.0.1:8000/api/register/",
+        `${API}/register/`,
         {
           method: "POST",
           headers: {
@@ -122,7 +124,6 @@ function Register() {
 
         alert("Registration Successful! Please Login.");
 
-        // Go to login with selected course ID
         navigate("/login", {
           state: {
             courseId: selectedCourseData.id
@@ -161,8 +162,6 @@ function Register() {
 
     <div className="min-h-screen bg-gradient-to-br from-[#07152e] via-[#123b70] to-[#512b83]">
 
-      {/* NAVBAR */}
-
       <nav className="flex justify-between items-center px-6 md:px-12 py-5 border-b border-white/10 bg-white/5 backdrop-blur-lg">
 
         <Link to="/" className="flex items-center gap-3">
@@ -191,13 +190,9 @@ function Register() {
 
       </nav>
 
-      {/* MAIN SECTION */}
-
       <div className="min-h-[85vh] flex items-center justify-center px-4 py-12">
 
         <div className="w-full max-w-6xl grid md:grid-cols-2 gap-10 items-center">
-
-          {/* LEFT CONTENT */}
 
           <div className="text-white space-y-6">
 
@@ -207,7 +202,6 @@ function Register() {
 
             <h1 className="text-4xl md:text-6xl font-extrabold leading-tight">
               Build Your Future
-
               <span className="text-cyan-400">
                 {" "}With CourseHub
               </span>
@@ -248,8 +242,6 @@ function Register() {
 
           </div>
 
-          {/* REGISTRATION CARD */}
-
           <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl shadow-2xl p-6 md:p-9">
 
             <div className="flex flex-col items-center mb-7">
@@ -289,8 +281,6 @@ function Register() {
 
             <form onSubmit={handleSubmit} className="space-y-4">
 
-              {/* NAME */}
-
               <div>
 
                 <label className="text-white font-semibold text-sm">
@@ -314,8 +304,6 @@ function Register() {
                 </div>
 
               </div>
-
-              {/* EMAIL */}
 
               <div>
 
@@ -341,8 +329,6 @@ function Register() {
                 </div>
 
               </div>
-
-              {/* PHONE */}
 
               <div>
 
@@ -392,8 +378,6 @@ function Register() {
 
               </div>
 
-              {/* PASSWORD */}
-
               <div>
 
                 <label className="text-white font-semibold text-sm">
@@ -419,8 +403,6 @@ function Register() {
                 </div>
 
               </div>
-
-              {/* COURSE */}
 
               <div>
 
@@ -452,8 +434,6 @@ function Register() {
                 </div>
 
               </div>
-
-              {/* REGISTER BUTTON */}
 
               <button
                 type="submit"
@@ -492,8 +472,6 @@ function Register() {
         </div>
 
       </div>
-
-      {/* FOOTER */}
 
       <footer className="text-center text-blue-200 text-sm py-5 border-t border-white/10">
         © 2026 CourseHub. All Rights Reserved.

@@ -3,6 +3,8 @@ import React, { useState } from "react";
 import { useNavigate, Link, useLocation } from "react-router-dom";
 import { GraduationCap, Mail, Lock, User } from "lucide-react";
 
+const API = "https://cms-wp6l.onrender.com/api";
+
 function Login() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -22,8 +24,8 @@ function Login() {
     try {
       const url =
         role === "admin"
-          ? "http://127.0.0.1:8000/api/admin-login/"
-          : "http://127.0.0.1:8000/api/login/";
+          ? `${API}/admin-login/`
+          : `${API}/login/`;
 
       const response = await fetch(url, {
         method: "POST",
@@ -64,7 +66,7 @@ function Login() {
       // Enroll selected course after login
       if (courseId) {
         const enrollResponse = await fetch(
-          "http://127.0.0.1:8000/api/enroll-course/",
+          `${API}/enroll-course/`,
           {
             method: "POST",
             headers: {

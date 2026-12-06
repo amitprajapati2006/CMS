@@ -18,7 +18,7 @@ const Courses = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetch("http://127.0.0.1:8000/api/courses/")
+    fetch("https://cms-wp6l.onrender.com/api/courses/")
       .then((res) => {
         if (!res.ok) throw new Error("Unable to fetch courses");
         return res.json();
@@ -58,7 +58,7 @@ const Courses = () => {
       setEnrolling(courseId);
 
       const response = await fetch(
-        "http://127.0.0.1:8000/api/enroll-course/",
+        "https://cms-wp6l.onrender.com/api/enroll-course/",
         {
           method: "POST",
           headers: {

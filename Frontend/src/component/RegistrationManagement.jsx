@@ -10,6 +10,8 @@ import {
   RefreshCw
 } from "lucide-react";
 
+const API = "https://cms-wp6l.onrender.com/api";
+
 function RegistrationManagement() {
   const [students, setStudents] = useState([]);
   const [search, setSearch] = useState("");
@@ -22,9 +24,7 @@ function RegistrationManagement() {
     setError("");
 
     try {
-      const response = await fetch(
-        "http://127.0.0.1:8000/api/students/"
-      );
+      const response = await fetch(`${API}/students/`);
 
       if (!response.ok) {
         throw new Error("Unable to load students");
