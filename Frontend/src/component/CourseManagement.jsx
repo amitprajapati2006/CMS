@@ -3,7 +3,7 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { BookOpen, Plus, Edit, Trash2 } from "lucide-react";
 
-const API =  "https://cms-wp6l.onrender.com/api";
+const API = "http://127.0.0.1:8000/api";
 
 function CourseManagement() {
   const [courses, setCourses] = useState([]);
@@ -14,11 +14,17 @@ function CourseManagement() {
   // Database se courses lana
   const fetchCourses = async () => {
     try {
-      const response = await fetch(`${API}/courses/`);
-      if (!response.ok) throw new Error("Courses load nahi hue");
+      const response = await fetch(`${API}courses/`);
+
+      if (!response.ok) {
+        throw new Error("Courses load nahi hue");
+      }
+
       const data = await response.json();
       setCourses(data);
+
     } catch (error) {
+      console.log("Fetch Error:", error);
       alert("Backend connection failed!");
     } finally {
       setLoading(false);
@@ -37,32 +43,39 @@ function CourseManagement() {
     }
 
     try {
-      const response = await fetch(`${API}/add-course/`, {
+      const response = await fetch(`${API}add-course/`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-     body: JSON.stringify({
-  name: name.trim(),
-  fees: Number(fees),
-  image: name.toLowerCase().includes("python")
-    ? "https://images.unsplash.com/photo-1526379095098-d400fd0bf935?w=600"
-    : name.toLowerCase().includes("web")
-    ? "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600"
-    : name.toLowerCase().includes("design")
-    ? "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=600"
-    : name.toLowerCase().includes("java")
-    ? "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600"
-    : "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600"
-})
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          name: name.trim(),
+          fees: Number(fees),
+          image: name.toLowerCase().includes("python")
+            ? "https://images.unsplash.com/photo-1526379095098-d400fd0bf935?w=600"
+            : name.toLowerCase().includes("web")
+            ? "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600"
+            : name.toLowerCase().includes("design")
+            ? "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=600"
+            : name.toLowerCase().includes("java")
+            ? "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600"
+            : "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600"
+        })
       });
 
       const data = await response.json();
 
-      if (!response.ok) throw new Error(data.message);
+      if (!response.ok) {
+        throw new Error(data.message || "Course add failed!");
+      }
 
       alert("Course added successfully!");
+
       setName("");
       setFees("");
+
       fetchCourses();
+
     } catch (error) {
       alert(error.message || "Course add failed!");
     }
@@ -73,16 +86,23 @@ function CourseManagement() {
     if (!window.confirm("Delete this course?")) return;
 
     try {
-      const response = await fetch(`${API}/delete-course/${id}/`, {
-        method: "DELETE"
-      });
+      const response = await fetch(
+        `${API}delete-course/${id}/`,
+        {
+          method: "DELETE"
+        }
+      );
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
-      if (!response.ok) throw new Error(data.message);
+      if (!response.ok) {
+        throw new Error(data.message || "Delete failed!");
+      }
 
       alert("Course deleted successfully!");
+
       fetchCourses();
+
     } catch (error) {
       alert(error.message || "Delete failed!");
     }
@@ -91,6 +111,7 @@ function CourseManagement() {
   // Course update karna
   const editCourse = async (course) => {
     const newName = prompt("Enter Course Name", course.name);
+
     if (newName === null || !newName.trim()) return;
 
     const newFees = prompt("Enter Course Fees", course.fees);
@@ -106,22 +127,31 @@ function CourseManagement() {
     }
 
     try {
-      const response = await fetch(`${API}/update-course/${course.id}/`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: newName.trim(),
-          fees: Number(newFees),
-          image: course.image
-        })
-      });
+      const response = await fetch(
+        `${API}update-course/${course.id}/`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            name: newName.trim(),
+            fees: Number(newFees),
+            image: course.image
+          })
+        }
+      );
 
       const data = await response.json();
 
-      if (!response.ok) throw new Error(data.message);
+      if (!response.ok) {
+        throw new Error(data.message || "Update failed!");
+      }
 
       alert("Course updated successfully!");
+
       fetchCourses();
+
     } catch (error) {
       alert(error.message || "Update failed!");
     }
@@ -132,8 +162,7 @@ function CourseManagement() {
       <div className="max-w-7xl mx-auto">
 
         {/* Header */}
-        <div className="bg-gradient-to-r from-indigo-700 to-purple-700
-          text-white p-8 rounded-3xl shadow-xl">
+        <div className="bg-gradient-to-r from-indigo-700 to-purple-700 text-white p-8 rounded-3xl shadow-xl">
 
           <Link to="/admin" className="text-indigo-100 hover:text-white">
             ← Back to Dashboard
@@ -179,12 +208,12 @@ function CourseManagement() {
 
             <button
               onClick={addCourse}
-              className="bg-indigo-600 text-white rounded-xl p-3
-              hover:bg-indigo-700 font-bold transition"
+              className="bg-indigo-600 text-white rounded-xl p-3 hover:bg-indigo-700 font-bold transition"
             >
               <Plus className="inline mr-2" />
               Add Course
             </button>
+
           </div>
         </div>
 
@@ -194,7 +223,9 @@ function CourseManagement() {
         </h2>
 
         {loading ? (
-          <p className="text-center p-8">Loading courses...</p>
+          <p className="text-center p-8">
+            Loading courses...
+          </p>
         ) : courses.length === 0 ? (
           <p className="text-center bg-white rounded-xl p-8">
             No courses available. Please add a course.
@@ -203,10 +234,10 @@ function CourseManagement() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-7">
 
             {courses.map(course => (
-              <div key={course.id}
-                className="bg-white rounded-2xl overflow-hidden
-                shadow-lg hover:shadow-2xl transition duration-300
-                hover:-translate-y-1">
+              <div
+                key={course.id}
+                className="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition duration-300 hover:-translate-y-1"
+              >
 
                 <img
                   src={course.image || "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600"}
@@ -216,8 +247,7 @@ function CourseManagement() {
 
                 <div className="p-5">
 
-                  <span className="bg-indigo-100 text-indigo-700
-                    px-3 py-1 rounded-full text-xs font-bold">
+                  <span className="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-xs font-bold">
                     COURSE
                   </span>
 
@@ -233,16 +263,16 @@ function CourseManagement() {
 
                     <button
                       onClick={() => editCourse(course)}
-                      className="flex-1 bg-blue-600 text-white
-                      p-3 rounded-lg hover:bg-blue-700">
+                      className="flex-1 bg-blue-600 text-white p-3 rounded-lg hover:bg-blue-700"
+                    >
                       <Edit size={17} className="inline mr-2" />
                       Edit
                     </button>
 
                     <button
                       onClick={() => deleteCourse(course.id)}
-                      className="flex-1 bg-red-500 text-white
-                      p-3 rounded-lg hover:bg-red-600">
+                      className="flex-1 bg-red-500 text-white p-3 rounded-lg hover:bg-red-600"
+                    >
                       <Trash2 size={17} className="inline mr-2" />
                       Delete
                     </button>
@@ -251,8 +281,10 @@ function CourseManagement() {
                 </div>
               </div>
             ))}
+
           </div>
         )}
+
       </div>
     </div>
   );

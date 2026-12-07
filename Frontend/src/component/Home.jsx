@@ -11,6 +11,9 @@ import {
   Star
 } from "lucide-react";
 
+// LOCAL BACKEND API
+const API = "http://127.0.0.1:8000/api";
+
 function Home() {
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -18,7 +21,7 @@ function Home() {
 
   // Load courses from Django database
   useEffect(() => {
-    fetch("https://cms-wp6l.onrender.com/api/courses/")
+    fetch(`${API}courses/`)
       .then((response) => {
         if (!response.ok) {
           throw new Error("Courses load failed");
@@ -114,7 +117,6 @@ function Home() {
 
             <div className="flex flex-wrap gap-4 mt-9">
 
-              {/* Explore All Courses */}
               <Link
                 to="/Courses"
                 className="flex items-center gap-2 bg-cyan-400 text-slate-950 px-7 py-3.5 rounded-xl font-bold shadow-lg hover:bg-cyan-300 hover:-translate-y-1 transition"
@@ -216,7 +218,7 @@ function Home() {
         </div>
       </section>
 
-      {/* POPULAR COURSES FROM DATABASE */}
+      {/* POPULAR COURSES */}
       <section className="relative py-24 px-6 bg-gradient-to-b from-slate-100 via-blue-50 to-indigo-100">
 
         <div className="max-w-7xl mx-auto">
@@ -287,7 +289,6 @@ function Home() {
 
                     <div className="border-t border-gray-100 mt-6 pt-5">
 
-                      {/* Open Selected Course Details */}
                       <Link
                         to={`/coursedetails/${course.id}`}
                         className="flex items-center justify-center gap-2 bg-blue-600 text-white px-5 py-3 rounded-xl font-bold hover:bg-blue-700 transition"
@@ -310,7 +311,6 @@ function Home() {
 
           <div className="text-center mt-14">
 
-            {/* View All Courses */}
             <Link
               to="/Courses"
               className="inline-flex items-center gap-3 bg-gradient-to-r from-blue-700 to-indigo-700 text-white px-9 py-4 rounded-2xl font-bold shadow-xl hover:scale-105 transition"

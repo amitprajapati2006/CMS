@@ -14,7 +14,7 @@ import {
   Trash2
 } from "lucide-react";
 
-const API_URL = "https://cms-wp6l.onrender.com/api";
+const API_URL = "http://127.0.0.1:8000/api";
 
 function Dashboard() {
   const [courses, setCourses] = useState([]);
@@ -37,9 +37,7 @@ function Dashboard() {
       return;
     }
 
-    fetch(
-      `${API_URL}/student-profile/?student_id=${studentId}`
-    )
+    fetch(`${API_URL}/student-profile/?student_id=${studentId}`)
       .then((res) => {
         if (!res.ok) throw new Error("Profile loading failed");
         return res.json();
@@ -54,10 +52,7 @@ function Dashboard() {
         };
 
         setProfile(updatedProfile);
-        sessionStorage.setItem(
-          "student",
-          JSON.stringify(updatedProfile)
-        );
+        sessionStorage.setItem("student", JSON.stringify(updatedProfile));
       })
       .catch((error) => console.log("Profile Error:", error));
   }, [studentId, navigate]);
@@ -81,9 +76,7 @@ function Dashboard() {
       return;
     }
 
-    fetch(
-      `${API_URL}/my-enrollments/?student_id=${studentId}`
-    )
+    fetch(`${API_URL}/my-enrollments/?student_id=${studentId}`)
       .then((res) => {
         if (!res.ok) throw new Error("Enrollment loading failed");
         return res.json();
@@ -164,19 +157,16 @@ function Dashboard() {
     if (!result.isConfirmed) return;
 
     try {
-      const response = await fetch(
-        `${API_URL}/update-student/`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            student_id: studentId,
-            ...result.value
-          })
-        }
-      );
+      const response = await fetch(`${API_URL}/update-student/`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          student_id: studentId,
+          ...result.value
+        })
+      });
 
       const data = await response.json();
 
@@ -192,10 +182,7 @@ function Dashboard() {
       };
 
       setProfile(updatedProfile);
-      sessionStorage.setItem(
-        "student",
-        JSON.stringify(updatedProfile)
-      );
+      sessionStorage.setItem("student", JSON.stringify(updatedProfile));
 
       Swal.fire({
         icon: "success",
@@ -229,18 +216,15 @@ function Dashboard() {
     if (!result.isConfirmed) return;
 
     try {
-      const response = await fetch(
-        `${API_URL}/delete-student/`,
-        {
-          method: "DELETE",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            student_id: studentId
-          })
-        }
-      );
+      const response = await fetch(`${API_URL}/delete-student/`, {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          student_id: studentId
+        })
+      });
 
       const data = await response.json();
 
@@ -311,9 +295,7 @@ function Dashboard() {
 
           <div className="bg-white p-6 rounded-xl shadow-sm">
             <BookOpen className="text-green-600 mb-3" />
-            <h2 className="text-2xl font-bold">
-              {enrollments.length}
-            </h2>
+            <h2 className="text-2xl font-bold">{enrollments.length}</h2>
             <p className="text-slate-500">Enrolled Courses</p>
           </div>
 

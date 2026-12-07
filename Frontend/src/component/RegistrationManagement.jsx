@@ -10,7 +10,8 @@ import {
   RefreshCw
 } from "lucide-react";
 
-const API = "https://cms-wp6l.onrender.com/api";
+// LOCAL DJANGO BACKEND API
+const API = "http://127.0.0.1:8000/api";
 
 function RegistrationManagement() {
   const [students, setStudents] = useState([]);
@@ -27,14 +28,24 @@ function RegistrationManagement() {
       const response = await fetch(`${API}/students/`);
 
       if (!response.ok) {
-        throw new Error("Unable to load students");
+        throw new Error(`Server Error: ${response.status}`);
       }
 
       const data = await response.json();
-      setStudents(data);
+
+      const studentList = Array.isArray(data)
+        ? data
+        : Array.isArray(data.students)
+        ? data.students
+        : Array.isArray(data.results)
+        ? data.results
+        : [];
+
+      setStudents(studentList);
 
     } catch (err) {
-      setError("Backend connection failed!");
+      console.error("Fetch Students Error:", err);
+      setError("Backend connection failed! Please check the server.");
     } finally {
       setLoading(false);
     }
@@ -45,7 +56,7 @@ function RegistrationManagement() {
   }, []);
 
   const filteredStudents = students.filter((student) =>
-    `${student.name} ${student.email}`
+    `${student.name || ""} ${student.email || ""}`
       .toLowerCase()
       .includes(search.toLowerCase())
   );
@@ -100,7 +111,8 @@ function RegistrationManagement() {
 
             <button
               onClick={fetchStudents}
-              className="bg-indigo-600 text-white px-4 py-2 rounded-lg flex items-center gap-2"
+              disabled={loading}
+              className="bg-indigo-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 disabled:opacity-50"
             >
               <RefreshCw size={18} />
               Refresh

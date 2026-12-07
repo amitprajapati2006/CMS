@@ -10,6 +10,9 @@ import {
   ArrowRight
 } from "lucide-react";
 
+// LOCAL BACKEND API
+const API = "http://127.0.0.1:8000/api";
+
 const Courses = () => {
   const [search, setSearch] = useState("");
   const [courses, setCourses] = useState([]);
@@ -17,14 +20,24 @@ const Courses = () => {
   const [enrolling, setEnrolling] = useState(null);
   const navigate = useNavigate();
 
+  // Fetch Courses
   useEffect(() => {
-    fetch("https://cms-wp6l.onrender.com/api/courses/")
+    fetch(`${API}courses/`)
       .then((res) => {
         if (!res.ok) throw new Error("Unable to fetch courses");
         return res.json();
       })
-      .then((data) => setCourses(data))
-      .catch((error) => console.log(error))
+      .then((data) => {
+        setCourses(data);
+      })
+      .catch((error) => {
+        console.log("Courses Error:", error);
+        Swal.fire({
+          icon: "error",
+          title: "Connection Failed",
+          text: "Unable to load courses. Please start the backend server."
+        });
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -32,6 +45,7 @@ const Courses = () => {
     course.name.toLowerCase().includes(search.toLowerCase())
   );
 
+  // Enroll Course
   const handleEnroll = async (courseId) => {
     let student = null;
 
@@ -43,7 +57,6 @@ const Courses = () => {
       sessionStorage.removeItem("student");
     }
 
-    // No login = Direct Register
     if (!student || !student.user_id) {
       sessionStorage.removeItem("student");
 
@@ -58,7 +71,7 @@ const Courses = () => {
       setEnrolling(courseId);
 
       const response = await fetch(
-        "https://cms-wp6l.onrender.com/api/enroll-course/",
+        `${API}enroll-course/`,
         {
           method: "POST",
           headers: {

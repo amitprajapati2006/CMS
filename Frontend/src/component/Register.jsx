@@ -1,41 +1,22 @@
 
-import React, { useState, useEffect } from "react";
-import {
-  Link,
-  useSearchParams,
-  useLocation,
-  useNavigate
-} from "react-router-dom";
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
 import {
   User,
   Mail,
   Phone,
   Lock,
-  BookOpen,
   GraduationCap,
   ArrowRight,
-  ShieldCheck
+  ShieldCheck,
+  BookOpen
 } from "lucide-react";
 
 const API = "https://cms-wp6l.onrender.com/api";
 
 function Register() {
-  const [searchParams] = useSearchParams();
-  const location = useLocation();
   const navigate = useNavigate();
-
-  const [courses, setCourses] = useState([]);
-  const [coursesLoading, setCoursesLoading] = useState(true);
-  const [courseError, setCourseError] = useState("");
-
-  const [selectedCourse, setSelectedCourse] = useState(
-    String(
-      location.state?.courseId ||
-      searchParams.get("course") ||
-      ""
-    )
-  );
 
   const [formData, setFormData] = useState({
     name: "",
@@ -46,60 +27,6 @@ function Register() {
 
   const [loading, setLoading] = useState(false);
 
-  // Fetch courses from deployed Django backend
-  useEffect(() => {
-    const fetchCourses = async () => {
-      try {
-        setCoursesLoading(true);
-        setCourseError("");
-
-        const response = await fetch(`${API}/courses/`);
-
-        if (!response.ok) {
-          throw new Error(`Server Error: ${response.status}`);
-        }
-
-        const data = await response.json();
-
-        console.log("Courses API Response:", data);
-
-        const courseList = Array.isArray(data)
-          ? data
-          : Array.isArray(data.courses)
-          ? data.courses
-          : Array.isArray(data.results)
-          ? data.results
-          : Array.isArray(data.data)
-          ? data.data
-          : [];
-
-        setCourses(courseList);
-
-        if (courseList.length === 0) {
-          setCourseError(
-            "No courses available. Please add courses from Admin."
-          );
-        }
-
-      } catch (error) {
-        console.error("Course Fetch Error:", error);
-        setCourseError(
-          "Unable to load courses. Please try again."
-        );
-      } finally {
-        setCoursesLoading(false);
-      }
-    };
-
-    fetchCourses();
-  }, []);
-
-  // Selected course details
-  const selectedCourseData = courses.find(
-    (course) => String(course.id) === String(selectedCourse)
-  );
-
-  // Handle input changes
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -107,19 +34,8 @@ function Register() {
     });
   };
 
-  // Handle registration
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    if (coursesLoading) {
-      alert("Please wait. Courses are loading.");
-      return;
-    }
-
-    if (!selectedCourseData) {
-      alert("Please select a valid course!");
-      return;
-    }
 
     if (!/^[6-9][0-9]{9}$/.test(formData.phone)) {
       alert("Please enter a valid 10 digit phone number!");
@@ -143,40 +59,28 @@ function Register() {
           name: formData.name.trim(),
           email: formData.email.trim(),
           phone: formData.phone,
-          password: formData.password,
-          course: selectedCourseData.name
+          password: formData.password
         })
       });
 
       const data = await response.json().catch(() => ({}));
 
-      console.log("Registration Response:", data);
-
-      if (response.ok) {
-        alert("Registration Successful! Please Login.");
-
-        navigate("/login", {
-          state: {
-            courseId: selectedCourseData.id
-          }
-        });
-
-      } else {
-        alert(
+      if (!response.ok) {
+        throw new Error(
           data.message ||
           data.error ||
           data.detail ||
-          "Registration Failed! Please check your details."
+          `Registration failed: ${response.status}`
         );
       }
 
+      alert("Registration Successful! Please Login.");
+
+      navigate("/login");
+
     } catch (error) {
       console.error("Registration Error:", error);
-
-      alert(
-        "Backend connection failed. Please try again."
-      );
-
+      alert(error.message || "Backend connection failed!");
     } finally {
       setLoading(false);
     }
@@ -202,11 +106,6 @@ function Register() {
 
         <Link
           to="/login"
-          state={{
-            courseId: selectedCourse
-              ? Number(selectedCourse)
-              : undefined
-          }}
           className="text-white border border-white/30 px-5 py-2 rounded-full hover:bg-white hover:text-blue-900 transition"
         >
           Login
@@ -245,16 +144,14 @@ function Register() {
                 <h3 className="font-bold text-xl">
                   Learn New Skills
                 </h3>
-
                 <p className="text-blue-200 text-sm">
-                  Choose your favourite course
+                  Explore courses and improve your skills
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-3 text-blue-100 pt-3">
               <ShieldCheck className="text-cyan-300" size={24} />
-
               <span className="text-sm">
                 Start your learning journey with CourseHub
               </span>
@@ -266,7 +163,7 @@ function Register() {
 
             <div className="flex flex-col items-center mb-7">
 
-              <div className="bg-gradient-to-br from-cyan-300 to-blue-500 p-4 rounded-2xl shadow-lg shadow-cyan-400/30">
+              <div className="bg-gradient-to-br from-cyan-300 to-blue-500 p-4 rounded-2xl shadow-lg">
                 <GraduationCap className="text-slate-900" size={42} />
               </div>
 
@@ -330,7 +227,7 @@ function Register() {
                     placeholder="Enter your email"
                     value={formData.email}
                     onChange={handleChange}
-                    autoComplete="off"
+                    autoComplete="email"
                     required
                     className={inputStyle}
                   />
@@ -367,8 +264,6 @@ function Register() {
                         });
                       }}
                       pattern="[6-9][0-9]{9}"
-                      minLength={10}
-                      maxLength={10}
                       required
                       className={inputStyle}
                     />
@@ -403,49 +298,10 @@ function Register() {
                 </div>
               </div>
 
-              <div>
-                <label className="text-white font-semibold text-sm">
-                  Select Your Course
-                </label>
-
-                <div className="relative mt-2">
-                  <BookOpen className="absolute left-3 top-3.5 text-cyan-300" size={20} />
-
-                  <select
-                    value={selectedCourse}
-                    onChange={(e) => setSelectedCourse(e.target.value)}
-                    required
-                    disabled={coursesLoading || courses.length === 0}
-                    className="w-full bg-[#173b68] border border-white/20 rounded-xl p-3 pl-11 text-white disabled:opacity-70"
-                  >
-                    <option value="">
-                      {coursesLoading
-                        ? "Loading courses..."
-                        : courses.length === 0
-                        ? "No courses available"
-                        : "Choose a course"}
-                    </option>
-
-                    {courses.map((course) => (
-                      <option key={course.id} value={course.id}>
-                        {course.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {courseError && (
-                  <p className="text-red-300 text-xs mt-2">
-                    {courseError}
-                  </p>
-                )}
-
-              </div>
-
               <button
                 type="submit"
-                disabled={loading || coursesLoading || courses.length === 0}
-                className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-extrabold py-3.5 rounded-xl hover:scale-[1.02] hover:shadow-lg hover:shadow-cyan-400/30 transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={loading}
+                className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-extrabold py-3.5 rounded-xl hover:scale-[1.02] transition duration-300 disabled:opacity-50"
               >
                 {loading ? "Registering..." : "Register Now"}
                 <ArrowRight size={20} />
@@ -455,14 +311,8 @@ function Register() {
 
             <p className="text-center text-blue-100 mt-6 text-sm">
               Already have an account?{" "}
-
               <Link
                 to="/login"
-                state={{
-                  courseId: selectedCourse
-                    ? Number(selectedCourse)
-                    : undefined
-                }}
                 className="text-cyan-300 font-bold hover:text-white"
               >
                 Login Here

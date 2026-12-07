@@ -4,6 +4,8 @@ import { Link, useParams, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import { Clock, Users, BookOpen } from "lucide-react";
 
+const API_URL = "http://127.0.0.1:8000/api";
+
 function CourseDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -14,7 +16,7 @@ function CourseDetails() {
 
   // Fetch course details
   useEffect(() => {
-    fetch("https://cms-wp6l.onrender.com/api/courses/")
+    fetch(`${API_URL}/courses/`)
       .then((response) => {
         if (!response.ok) {
           throw new Error("Failed to fetch courses");
@@ -62,7 +64,7 @@ function CourseDetails() {
       setEnrolling(true);
 
       const response = await fetch(
-        "https://cms-wp6l.onrender.com/api/enroll-course/",
+        `${API_URL}/enroll-course/`,
         {
           method: "POST",
           headers: {
