@@ -17,6 +17,7 @@ urlpatterns = [
     # Enrollment
     path('enroll-course/', views.enroll_course, name='enroll_course'),
     path('my-enrollments/', views.my_enrollments, name='my_enrollments'),
+    path('all-enrollments/', views.all_enrollments, name='all_enrollments'),
 
     # Student Profile
     path('student-profile/', views.student_profile, name='student_profile'),

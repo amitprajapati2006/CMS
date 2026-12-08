@@ -330,12 +330,12 @@ def enroll_course(request):
 
 
 # Show Student Enrolled Courses
+# Show Student Enrolled Courses
 
 @csrf_exempt
 def my_enrollments(request):
 
     if request.method == "GET":
-
         try:
             student_id = request.GET.get("student_id")
 
@@ -373,6 +373,48 @@ def my_enrollments(request):
         "message": "GET method required"
     }, status=405)
 
+
+# Show All Student Enrollments (Admin)
+
+@csrf_exempt
+def all_enrollments(request):
+
+    if request.method == "GET":
+        try:
+            enrollments = Enrollment.objects.select_related(
+                "student", "course"
+            ).order_by("-id")
+
+            data = []
+
+            for enrollment in enrollments:
+                data.append({
+                    "enrollment_id": enrollment.id,
+
+                    "student_id": enrollment.student.id,
+                    "student_name": enrollment.student.name,
+                    "student_email": enrollment.student.email,
+                    "student_phone": enrollment.student.phone,
+
+                    "course_id": enrollment.course.id,
+                    "course_name": enrollment.course.name,
+                    "course_fees": enrollment.course.fees,
+
+                    "enrolled_at": enrollment.enrolled_at.isoformat()
+                })
+
+            return JsonResponse(data, safe=False)
+
+        except Exception as e:
+            print("All Enrollments Error:", str(e))
+
+            return JsonResponse({
+                "message": "Unable to fetch enrollments"
+            }, status=500)
+
+    return JsonResponse({
+        "message": "GET method required"
+    }, status=405)
 
 # Show Student Profile
 
