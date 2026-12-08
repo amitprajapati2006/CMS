@@ -5,13 +5,72 @@ import { BookOpen, Plus, Edit, Trash2 } from "lucide-react";
 
 const API = "https://cms-wp6l.onrender.com/api/";
 
+// Course name ke according automatic image
+const getCourseImage = (courseName) => {
+  const name = courseName.toLowerCase();
+
+  if (name.includes("python")) {
+    return "https://images.unsplash.com/photo-1526379095098-d400fd0bf935?w=600";
+  }
+
+  if (name.includes("artificial intelligence") || name === "ai" || name.includes("machine learning")) {
+    return "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=600";
+  }
+
+  if (name.includes("web")) {
+    return "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600";
+  }
+
+  if (name.includes("java")) {
+    return "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600";
+  }
+
+  if (name.includes("design") || name.includes("ui") || name.includes("ux")) {
+    return "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=600";
+  }
+
+  if (name.includes("data science") || name.includes("data analytics")) {
+    return "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600";
+  }
+
+  if (name.includes("cyber") || name.includes("security")) {
+    return "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600";
+  }
+
+  if (name.includes("react")) {
+    return "https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=600";
+  }
+
+  if (name.includes("django")) {
+    return "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=600";
+  }
+
+  if (name.includes("database") || name.includes("sql")) {
+    return "https://images.unsplash.com/photo-1544383835-bda2bc66a55d?w=600";
+  }
+
+  // Other course names ke liye different fallback images
+  const fallbackImages = [
+    "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600",
+    "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=600",
+    "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=600",
+    "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600"
+  ];
+
+  const index = [...name].reduce(
+    (total, char) => total + char.charCodeAt(0),
+    0
+  ) % fallbackImages.length;
+
+  return fallbackImages[index];
+};
+
 function CourseManagement() {
   const [courses, setCourses] = useState([]);
   const [name, setName] = useState("");
   const [fees, setFees] = useState("");
   const [loading, setLoading] = useState(true);
 
-  // Database se courses lana
   const fetchCourses = async () => {
     try {
       const response = await fetch(`${API}courses/`);
@@ -51,15 +110,7 @@ function CourseManagement() {
         body: JSON.stringify({
           name: name.trim(),
           fees: Number(fees),
-          image: name.toLowerCase().includes("python")
-            ? "https://images.unsplash.com/photo-1526379095098-d400fd0bf935?w=600"
-            : name.toLowerCase().includes("web")
-            ? "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600"
-            : name.toLowerCase().includes("design")
-            ? "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=600"
-            : name.toLowerCase().includes("java")
-            ? "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600"
-            : "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600"
+          image: getCourseImage(name)
         })
       });
 
@@ -132,7 +183,7 @@ function CourseManagement() {
           body: JSON.stringify({
             name: newName.trim(),
             fees: Number(newFees),
-            image: course.image
+            image: getCourseImage(newName)
           })
         }
       );
@@ -223,9 +274,13 @@ function CourseManagement() {
                 className="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition duration-300 hover:-translate-y-1"
               >
                 <img
-                  src={course.image || "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600"}
+                  src={getCourseImage(course.name)}
                   alt={course.name}
                   className="w-full h-52 object-cover"
+                  onError={e => {
+                    e.currentTarget.src =
+                      "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600";
+                  }}
                 />
 
                 <div className="p-5">
