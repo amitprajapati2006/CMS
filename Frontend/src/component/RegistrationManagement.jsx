@@ -7,21 +7,22 @@ import {
   Search,
   Eye,
   X,
-  RefreshCw
+  RefreshCw,
+  BookOpen,
+  IndianRupee,
+  Calendar
 } from "lucide-react";
 
-// Backend API
-const API = "https://cms-wp6l.onrender.com/api/students/";
+const API = "https://cms-wp6l.onrender.com/api/all-enrollments/";
 
 function RegistrationManagement() {
-  const [students, setStudents] = useState([]);
+  const [enrollments, setEnrollments] = useState([]);
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Fetch registered students
-  const fetchStudents = async () => {
+  const fetchEnrollments = async () => {
     setLoading(true);
     setError("");
 
@@ -34,97 +35,122 @@ function RegistrationManagement() {
 
       const data = await response.json();
 
-      const studentList = Array.isArray(data)
-        ? data
-        : Array.isArray(data.students)
-        ? data.students
-        : Array.isArray(data.results)
-        ? data.results
-        : [];
+      if (!Array.isArray(data)) {
+        throw new Error("Invalid enrollment data");
+      }
 
-      setStudents(studentList);
-
+      setEnrollments(data);
     } catch (err) {
-      console.error("Fetch Students Error:", err);
-      setError(
-        "Unable to load students. Please check your internet connection or try again."
-      );
-      setStudents([]);
+      console.error("Enrollment Error:", err);
+      setError("Unable to load enrollment records. Please try again.");
+      setEnrollments([]);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchStudents();
+    fetchEnrollments();
   }, []);
 
-  // Search students
-  const filteredStudents = students.filter((student) =>
-    `${student.name || ""} ${student.email || ""} ${student.phone || ""}`
+  const filteredEnrollments = enrollments.filter((item) =>
+    `${item.student_name || ""} ${item.student_email || ""} ${item.student_phone || ""} ${item.course_name || ""}`
       .toLowerCase()
       .includes(search.toLowerCase())
   );
 
+  const formatDate = (date) => {
+    if (!date) return "N/A";
+    const parsedDate = new Date(date);
+    if (Number.isNaN(parsedDate.getTime())) return "N/A";
+
+    return parsedDate.toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric"
+    });
+  };
+
+  const uniqueStudents = new Set(
+    enrollments.map(item => item.student_id)
+  ).size;
+
   return (
-    <div className="min-h-screen bg-slate-100 p-6">
+    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-blue-100 p-4 sm:p-6">
       <div className="max-w-6xl mx-auto">
 
         {/* Header */}
-        <div className="bg-gradient-to-r from-purple-600 to-indigo-600 p-7 rounded-2xl text-white shadow-lg">
-
-          <Link to="/admin" className="hover:underline">
+        <div className="bg-gradient-to-r from-violet-700 via-indigo-600 to-blue-600 p-7 sm:p-9 rounded-3xl text-white shadow-xl">
+          <Link
+            to="/admin"
+            className="inline-block bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg text-sm transition"
+          >
             ← Dashboard
           </Link>
 
-          <h1 className="text-3xl font-bold mt-4">
+          <h1 className="text-3xl sm:text-4xl font-bold mt-5">
             Registration Management
           </h1>
 
-          <p className="mt-2">
-            Manage all registered students
+          <p className="mt-2 text-indigo-100">
+            Manage and view all student course enrollments
           </p>
-
         </div>
 
         {/* Statistics */}
         <div className="grid sm:grid-cols-2 gap-5 mt-7">
 
-          <div className="bg-blue-600 text-white p-5 rounded-xl shadow">
-            <Users size={30} />
-
-            <h2 className="text-3xl font-bold mt-2">
-              {students.length}
-            </h2>
-
-            Total Registrations
+          <div className="bg-gradient-to-br from-blue-500 to-indigo-600 text-white p-6 rounded-2xl shadow-lg hover:-translate-y-1 transition">
+            <div className="flex justify-between items-center">
+              <div>
+                <p className="text-blue-100 font-medium">
+                  Total Enrollments
+                </p>
+                <h2 className="text-4xl font-bold mt-2">
+                  {enrollments.length}
+                </h2>
+              </div>
+              <div className="bg-white/20 p-4 rounded-2xl">
+                <Users size={32} />
+              </div>
+            </div>
           </div>
 
-          <div className="bg-green-600 text-white p-5 rounded-xl shadow">
-            <GraduationCap size={30} />
-
-            <h2 className="text-3xl font-bold mt-2">
-              {students.length}
-            </h2>
-
-            Registered Students
+          <div className="bg-gradient-to-br from-emerald-500 to-green-600 text-white p-6 rounded-2xl shadow-lg hover:-translate-y-1 transition">
+            <div className="flex justify-between items-center">
+              <div>
+                <p className="text-green-100 font-medium">
+                  Enrolled Students
+                </p>
+                <h2 className="text-4xl font-bold mt-2">
+                  {uniqueStudents}
+                </h2>
+              </div>
+              <div className="bg-white/20 p-4 rounded-2xl">
+                <GraduationCap size={34} />
+              </div>
+            </div>
           </div>
 
         </div>
 
-        {/* Student List */}
-        <div className="bg-white p-5 rounded-2xl shadow mt-8">
+        {/* Enrollment Section */}
+        <div className="bg-white/90 backdrop-blur p-5 sm:p-7 rounded-3xl shadow-lg mt-8 border border-indigo-100">
 
           <div className="flex flex-col sm:flex-row justify-between gap-4 mb-6">
-
-            <h2 className="text-xl font-bold">
-              Student Registrations
-            </h2>
+            <div>
+              <h2 className="text-2xl font-bold text-slate-800">
+                Student Enrollments
+              </h2>
+              <p className="text-slate-500 text-sm mt-1">
+                All registered course enrollment records
+              </p>
+            </div>
 
             <button
-              onClick={fetchStudents}
+              onClick={fetchEnrollments}
               disabled={loading}
-              className="bg-indigo-600 text-white px-4 py-2 rounded-lg flex items-center justify-center gap-2 hover:bg-indigo-700 disabled:opacity-50"
+              className="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-3 rounded-xl flex items-center justify-center gap-2 shadow-md disabled:opacity-50 transition"
             >
               <RefreshCw
                 size={18}
@@ -132,154 +158,195 @@ function RegistrationManagement() {
               />
               Refresh
             </button>
-
           </div>
 
           {/* Search */}
-          <div className="flex items-center border rounded-lg p-3 mb-6">
+          <div className="flex items-center bg-indigo-50 border border-indigo-200 rounded-xl p-3 mb-7 focus-within:ring-2 focus-within:ring-indigo-300">
             <Search className="text-indigo-600" />
 
             <input
               type="text"
-              placeholder="Search student name, email or phone..."
+              placeholder="Search student or course..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="outline-none ml-3 w-full"
+              className="outline-none ml-3 w-full bg-transparent text-slate-800 placeholder:text-slate-400"
             />
           </div>
 
-          {/* Loading */}
           {loading && (
-            <p className="text-center py-8 text-indigo-600">
-              Loading students...
+            <p className="text-center py-10 text-indigo-600 font-semibold">
+              Loading enrollments...
             </p>
           )}
 
-          {/* Error */}
           {!loading && error && (
-            <div className="text-center py-8">
-              <p className="text-red-600 mb-4">{error}</p>
-
+            <div className="bg-red-50 border border-red-200 text-red-700 text-center p-5 rounded-xl">
+              <p>{error}</p>
               <button
-                onClick={fetchStudents}
-                className="bg-indigo-600 text-white px-5 py-2 rounded-lg"
+                onClick={fetchEnrollments}
+                className="mt-3 bg-red-600 text-white px-5 py-2 rounded-lg"
               >
                 Try Again
               </button>
             </div>
           )}
 
-          {/* Empty */}
-          {!loading && !error && filteredStudents.length === 0 && (
-            <p className="text-center text-slate-500 py-8">
-              {search
-                ? "No matching students found."
-                : "No students registered yet."}
-            </p>
+          {!loading && !error && filteredEnrollments.length === 0 && (
+            <div className="bg-slate-50 border border-dashed border-indigo-200 rounded-2xl text-center py-12">
+              <BookOpen size={40} className="mx-auto text-indigo-300 mb-3" />
+              <p className="text-slate-600 font-semibold">
+                {search
+                  ? "No matching enrollment found."
+                  : "No course enrollments available yet."}
+              </p>
+            </div>
           )}
 
-          {/* Student Records */}
-          {!loading && !error && filteredStudents.map((student, index) => (
-
-            <div
-              key={student.id ?? index}
-              className="flex flex-col sm:flex-row justify-between gap-4 p-4 border-b hover:bg-slate-50"
-            >
-
-              <div>
-                <h3 className="font-bold text-lg">
-                  {student.name || "N/A"}
-                </h3>
-
-                <p className="text-slate-500">
-                  {student.email || "N/A"}
-                </p>
-
-                <p className="text-slate-500">
-                  {student.phone || "N/A"}
-                </p>
-
-                <p className="text-indigo-600 mt-1">
-                  {student.course || "N/A"}
-                </p>
-              </div>
-
-              <div className="flex items-center">
-                <button
-                  onClick={() => setSelected(student)}
-                  className="bg-indigo-100 text-indigo-700 px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-indigo-200"
+          {/* Colorful Enrollment Cards */}
+          {!loading && !error && (
+            <div className="grid md:grid-cols-2 gap-5">
+              {filteredEnrollments.map((item, index) => (
+                <div
+                  key={item.enrollment_id ?? index}
+                  className="bg-gradient-to-br from-white to-indigo-50 border border-indigo-100 rounded-2xl p-5 shadow-sm hover:shadow-lg hover:border-indigo-300 transition"
                 >
-                  <Eye size={18} />
-                  View Details
-                </button>
-              </div>
+                  <div className="flex justify-between items-start gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className="bg-indigo-600 text-white w-12 h-12 rounded-xl flex items-center justify-center font-bold text-lg">
+                        {(item.student_name || "S").charAt(0).toUpperCase()}
+                      </div>
 
+                      <div>
+                        <h3 className="font-bold text-lg text-slate-800">
+                          {item.student_name || "N/A"}
+                        </h3>
+                        <p className="text-sm text-slate-500">
+                          Student ID: {item.student_id ?? "N/A"}
+                        </p>
+                      </div>
+                    </div>
+
+                    <span className="text-xs font-semibold bg-green-100 text-green-700 px-3 py-1 rounded-full">
+                      Enrolled
+                    </span>
+                  </div>
+
+                  <div className="mt-5 space-y-3">
+
+                    <div className="bg-blue-100/80 p-3 rounded-xl">
+                      <p className="text-xs text-blue-700 font-semibold mb-1">
+                        COURSE NAME
+                      </p>
+                      <p className="text-blue-900 font-bold flex items-center gap-2">
+                        <BookOpen size={18} />
+                        {item.course_name || "N/A"}
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="bg-emerald-100 p-3 rounded-xl">
+                        <p className="text-xs text-emerald-700 font-semibold">
+                          COURSE FEES
+                        </p>
+                        <p className="text-emerald-900 font-bold mt-1 flex items-center">
+                          <IndianRupee size={16} />
+                          {item.course_fees ?? "N/A"}
+                        </p>
+                      </div>
+
+                      <div className="bg-purple-100 p-3 rounded-xl">
+                        <p className="text-xs text-purple-700 font-semibold">
+                          ENROLLMENT DATE
+                        </p>
+                        <p className="text-purple-900 font-bold mt-1 flex items-center gap-1 text-sm">
+                          <Calendar size={15} />
+                          {formatDate(item.enrolled_at)}
+                        </p>
+                      </div>
+                    </div>
+
+                    <p className="text-sm text-slate-500 break-all">
+                      Email: {item.student_email || "N/A"}
+                    </p>
+
+                    <p className="text-sm text-slate-500">
+                      Phone: {item.student_phone || "N/A"}
+                    </p>
+
+                  </div>
+
+                  <button
+                    onClick={() => setSelected(item)}
+                    className="w-full mt-5 bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-xl flex items-center justify-center gap-2 font-semibold transition"
+                  >
+                    <Eye size={18} />
+                    View Full Details
+                  </button>
+                </div>
+              ))}
             </div>
-
-          ))}
+          )}
 
         </div>
 
-        {/* Student Details Modal */}
+        {/* Details Modal */}
         {selected && (
           <div
-            className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50"
+            className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-50"
             onClick={() => setSelected(null)}
           >
-
             <div
-              className="bg-white rounded-2xl p-6 w-full max-w-md shadow-xl"
+              className="bg-white rounded-3xl p-6 w-full max-w-md shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
-
-              <div className="flex justify-between items-center mb-5">
-
-                <h2 className="text-xl font-bold">
-                  Student Details
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-xl font-bold text-indigo-800">
+                  Enrollment Details
                 </h2>
 
                 <button
                   onClick={() => setSelected(null)}
-                  className="text-slate-500 hover:text-red-600"
+                  className="bg-red-100 text-red-600 p-2 rounded-lg hover:bg-red-200"
                 >
-                  <X size={22} />
+                  <X size={20} />
                 </button>
-
               </div>
 
-              <div className="space-y-4">
+              <div className="space-y-3">
 
-                <p>
-                  <b>Student ID:</b> {selected.id ?? "N/A"}
-                </p>
-
-                <p>
-                  <b>Name:</b> {selected.name || "N/A"}
-                </p>
-
-                <p>
-                  <b>Email:</b> {selected.email || "N/A"}
-                </p>
-
-                <p>
-                  <b>Phone:</b> {selected.phone || "N/A"}
-                </p>
-
-                <p>
-                  <b>Course:</b> {selected.course || "N/A"}
-                </p>
+                {[
+                  ["Enrollment ID", selected.enrollment_id],
+                  ["Student ID", selected.student_id],
+                  ["Student Name", selected.student_name],
+                  ["Email", selected.student_email],
+                  ["Phone", selected.student_phone],
+                  ["Course ID", selected.course_id],
+                  ["Course Name", selected.course_name],
+                  ["Course Fees", `₹${selected.course_fees ?? "N/A"}`],
+                  ["Enrollment Date", formatDate(selected.enrolled_at)]
+                ].map(([label, value]) => (
+                  <div
+                    key={label}
+                    className="flex justify-between gap-3 bg-indigo-50 p-3 rounded-xl"
+                  >
+                    <span className="text-slate-600 font-medium">
+                      {label}
+                    </span>
+                    <span className="text-indigo-900 font-semibold text-right break-all">
+                      {value ?? "N/A"}
+                    </span>
+                  </div>
+                ))}
 
               </div>
 
               <button
                 onClick={() => setSelected(null)}
-                className="w-full bg-indigo-600 text-white p-3 rounded-lg mt-6 hover:bg-indigo-700"
+                className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-3 rounded-xl mt-6 font-semibold hover:opacity-90"
               >
                 Close
               </button>
-
             </div>
-
           </div>
         )}
 
