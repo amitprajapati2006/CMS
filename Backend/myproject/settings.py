@@ -4,17 +4,23 @@ Django settings for myproject project.
 """
 
 from pathlib import Path
+import os
+import dj_database_url
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Security Settings
-SECRET_KEY = "local-development-key-change-before-deploy"
+SECRET_KEY = os.environ.get(
+    "SECRET_KEY",
+    "local-development-key-change-before-deploy"
+)
 
-DEBUG = True
+DEBUG = os.environ.get("DEBUG", "True") == "True"
 
 ALLOWED_HOSTS = [
     "localhost",
     "127.0.0.1",
+    ".onrender.com",
 ]
 
 # Application Definition
@@ -37,6 +43,7 @@ CORS_ALLOWED_ORIGINS = [
     "http://127.0.0.1:5173",
     "http://localhost:5174",
     "http://127.0.0.1:5174",
+    "https://coursehub-amit-frontend.onrender.com",
 ]
 
 CORS_ALLOW_METHODS = [
@@ -79,18 +86,28 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'myproject.wsgi.application'
 
-# Local MSSQL Database
-DATABASES = {
-    'default': {
-        'ENGINE': 'mssql',
-        'NAME': 'coursehub',
-        'HOST': 'localhost',
-        'OPTIONS': {
-            'driver': 'ODBC Driver 18 for SQL Server',
-            'extra_params': 'TrustServerCertificate=yes;',
+# Database Settings
+if os.environ.get("DATABASE_URL"):
+    DATABASES = {
+        'default': dj_database_url.config(
+            default=os.environ.get("DATABASE_URL"),
+            conn_max_age=600,
+            ssl_require=True,
+        )
+    }
+else:
+    # Local MSSQL Database
+    DATABASES = {
+        'default': {
+            'ENGINE': 'mssql',
+            'NAME': 'coursehub',
+            'HOST': 'localhost',
+            'OPTIONS': {
+                'driver': 'ODBC Driver 18 for SQL Server',
+                'extra_params': 'TrustServerCertificate=yes;',
+            },
         },
-    },
-}
+    }
 
 # Password Validation
 AUTH_PASSWORD_VALIDATORS = [
