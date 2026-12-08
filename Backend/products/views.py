@@ -7,6 +7,7 @@ import json
 from .models import Users, Courses, Enrollment
 
 
+
 @csrf_exempt
 def Api(req):
 
@@ -14,15 +15,23 @@ def Api(req):
         try:
             data = json.loads(req.body)
 
-            name = data.get('name')
-            email = data.get('email')
-            phone = data.get('phone')
-            password = data.get('password')
-            course = data.get('course')
+            name = (data.get('name') or '').strip()
+            email = (data.get('email') or '').strip().lower()
+            phone = (data.get('phone') or '').strip()
+            password = data.get('password') or ''
 
-            if not all([name, email, phone, password, course]):
+            # Course is now optional
+            course = (data.get('course') or '').strip()
+
+            # Required fields
+            if not all([name, email, phone, password]):
                 return JsonResponse({
-                    'message': 'All fields are required'
+                    'message': 'Name, email, phone and password are required'
+                }, status=400)
+
+            if Users.objects.filter(email__iexact=email).exists():
+                return JsonResponse({
+                    'message': 'Email already registered'
                 }, status=400)
 
             user = Users.objects.create(
@@ -48,6 +57,7 @@ def Api(req):
     return JsonResponse({
         'message': 'API is running'
     }, status=200)
+
 
 
 @csrf_exempt

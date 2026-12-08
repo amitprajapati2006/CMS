@@ -3,32 +3,19 @@
 Django settings for myproject project.
 """
 
-import os
-import dj_database_url
 from pathlib import Path
 
-# Build paths
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Security Settings
-SECRET_KEY = os.environ.get(
-    "SECRET_KEY",
-    "local-development-key-change-before-deploy"
-)
+SECRET_KEY = "local-development-key-change-before-deploy"
 
-DEBUG = os.environ.get("DEBUG", "False") == "True"
+DEBUG = True
 
 ALLOWED_HOSTS = [
     "localhost",
     "127.0.0.1",
-    "cms-wp6l.onrender.com",
 ]
-
-if os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
-    ALLOWED_HOSTS.append(
-        os.environ["RENDER_EXTERNAL_HOSTNAME"]
-    )
-
 
 # Application Definition
 INSTALLED_APPS = [
@@ -42,20 +29,15 @@ INSTALLED_APPS = [
     'corsheaders',
 ]
 
-
 # CORS Settings
 CORS_ALLOW_CREDENTIALS = True
 
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
+    "http://localhost:5174",
+    "http://127.0.0.1:5174",
 ]
-
-FRONTEND_URL = os.environ.get("FRONTEND_URL")
-
-if FRONTEND_URL:
-    CORS_ALLOWED_ORIGINS.append(FRONTEND_URL)
-
 
 CORS_ALLOW_METHODS = [
     'GET',
@@ -64,7 +46,6 @@ CORS_ALLOW_METHODS = [
     'DELETE',
     'OPTIONS',
 ]
-
 
 # Middleware
 MIDDLEWARE = [
@@ -78,7 +59,6 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
-
 
 ROOT_URLCONF = 'myproject.urls'
 
@@ -99,27 +79,18 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'myproject.wsgi.application'
 
-
-# Database Settings
-DATABASE_URL = os.environ.get("DATABASE_URL")
-
-if DATABASE_URL:
-    DATABASES = {
-        "default": dj_database_url.parse(DATABASE_URL)
-    }
-else:
-    DATABASES = {
-        'default': {
-            'ENGINE': 'mssql',
-            'NAME': 'coursehub',
-            'HOST': 'localhost',
-            'OPTIONS': {
-                'driver': 'ODBC Driver 18 for SQL Server',
-                'extra_params': 'TrustServerCertificate=yes;',
-            },
+# Local MSSQL Database
+DATABASES = {
+    'default': {
+        'ENGINE': 'mssql',
+        'NAME': 'coursehub',
+        'HOST': 'localhost',
+        'OPTIONS': {
+            'driver': 'ODBC Driver 18 for SQL Server',
+            'extra_params': 'TrustServerCertificate=yes;',
         },
-    }
-
+    },
+}
 
 # Password Validation
 AUTH_PASSWORD_VALIDATORS = [
@@ -137,16 +108,14 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-
 # Internationalization
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Asia/Kolkata'
 
 USE_I18N = True
 
 USE_TZ = True
-
 
 # Static Files
 STATIC_URL = 'static/'
@@ -162,8 +131,9 @@ STORAGES = {
     },
 }
 
-
 # Email Settings
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
 DEFAULT_FROM_EMAIL = 'coursehub@gmail.com'
+
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
