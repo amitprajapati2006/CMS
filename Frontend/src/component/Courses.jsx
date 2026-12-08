@@ -11,7 +11,8 @@ import {
 } from "lucide-react";
 
 // LOCAL BACKEND API
-const API = "http://127.0.0.1:8000/api";
+
+const API = "https://cms-wp6l.onrender.com/api/";
 
 const Courses = () => {
   const [search, setSearch] = useState("");

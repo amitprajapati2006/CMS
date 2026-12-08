@@ -4,7 +4,7 @@ import { Link, useParams, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import { Clock, Users, BookOpen } from "lucide-react";
 
-const API_URL = "http://127.0.0.1:8000/api";
+const API_URL = "https://cms-wp6l.onrender.com/api";
 
 function CourseDetails() {
   const { id } = useParams();
@@ -14,7 +14,6 @@ function CourseDetails() {
   const [loading, setLoading] = useState(true);
   const [enrolling, setEnrolling] = useState(false);
 
-  // Fetch course details
   useEffect(() => {
     fetch(`${API_URL}/courses/`)
       .then((response) => {
@@ -35,7 +34,6 @@ function CourseDetails() {
       .finally(() => setLoading(false));
   }, [id]);
 
-  // Enroll course
   const handleEnroll = async () => {
     if (!course || enrolling) return;
 
@@ -49,7 +47,6 @@ function CourseDetails() {
       sessionStorage.removeItem("student");
     }
 
-    // If not logged in, open Register page directly
     if (!student || !student.user_id) {
       sessionStorage.removeItem("student");
 
@@ -140,7 +137,6 @@ function CourseDetails() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-
       <nav className="bg-white shadow px-8 py-5 flex justify-between">
         <Link to="/" className="text-2xl font-bold text-blue-600">
           CourseHub
@@ -152,7 +148,6 @@ function CourseDetails() {
       </nav>
 
       <div className="max-w-6xl mx-auto p-6 grid md:grid-cols-2 gap-10 mt-10">
-
         <div>
           <img
             src={
@@ -176,17 +171,12 @@ function CourseDetails() {
           </p>
 
           <div className="flex flex-wrap gap-5 mt-6 text-slate-600">
-            <span>
-              <Clock className="inline" /> Self Paced
-            </span>
-            <span>
-              <Users className="inline" /> Online Course
-            </span>
+            <span><Clock className="inline" /> Self Paced</span>
+            <span><Users className="inline" /> Online Course</span>
           </div>
         </div>
 
         <div className="bg-white p-8 rounded-2xl shadow-lg h-fit">
-
           <h2 className="text-2xl font-bold">
             Course Information
           </h2>
@@ -196,20 +186,9 @@ function CourseDetails() {
           </h1>
 
           <div className="mt-7 space-y-5 text-slate-600">
-            <p>
-              <BookOpen className="inline mr-2" />
-              Course: {course.name}
-            </p>
-
-            <p>
-              <Clock className="inline mr-2" />
-              Duration: Self Paced
-            </p>
-
-            <p>
-              <Users className="inline mr-2" />
-              Mode: Online
-            </p>
+            <p><BookOpen className="inline mr-2" /> Course: {course.name}</p>
+            <p><Clock className="inline mr-2" /> Duration: Self Paced</p>
+            <p><Users className="inline mr-2" /> Mode: Online</p>
           </div>
 
           <button
@@ -226,7 +205,6 @@ function CourseDetails() {
           >
             Back to Courses
           </Link>
-
         </div>
       </div>
     </div>

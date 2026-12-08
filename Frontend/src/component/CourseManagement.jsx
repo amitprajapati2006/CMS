@@ -3,7 +3,7 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { BookOpen, Plus, Edit, Trash2 } from "lucide-react";
 
-const API = "http://127.0.0.1:8000/api";
+const API = "https://cms-wp6l.onrender.com/api/";
 
 function CourseManagement() {
   const [courses, setCourses] = useState([]);
@@ -70,10 +70,8 @@ function CourseManagement() {
       }
 
       alert("Course added successfully!");
-
       setName("");
       setFees("");
-
       fetchCourses();
 
     } catch (error) {
@@ -88,9 +86,7 @@ function CourseManagement() {
     try {
       const response = await fetch(
         `${API}delete-course/${id}/`,
-        {
-          method: "DELETE"
-        }
+        { method: "DELETE" }
       );
 
       const data = await response.json().catch(() => ({}));
@@ -100,7 +96,6 @@ function CourseManagement() {
       }
 
       alert("Course deleted successfully!");
-
       fetchCourses();
 
     } catch (error) {
@@ -149,7 +144,6 @@ function CourseManagement() {
       }
 
       alert("Course updated successfully!");
-
       fetchCourses();
 
     } catch (error) {
@@ -161,9 +155,7 @@ function CourseManagement() {
     <div className="min-h-screen bg-slate-100 p-5 md:p-8">
       <div className="max-w-7xl mx-auto">
 
-        {/* Header */}
         <div className="bg-gradient-to-r from-indigo-700 to-purple-700 text-white p-8 rounded-3xl shadow-xl">
-
           <Link to="/admin" className="text-indigo-100 hover:text-white">
             ← Back to Dashboard
           </Link>
@@ -182,15 +174,12 @@ function CourseManagement() {
           </div>
         </div>
 
-        {/* Add Course */}
         <div className="bg-white p-6 rounded-2xl shadow-md mt-8">
-
           <h2 className="text-2xl font-bold text-slate-800 mb-5">
             + Add New Course
           </h2>
 
           <div className="grid md:grid-cols-3 gap-4">
-
             <input
               className="border p-3 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500"
               placeholder="Enter Course Name"
@@ -213,32 +202,26 @@ function CourseManagement() {
               <Plus className="inline mr-2" />
               Add Course
             </button>
-
           </div>
         </div>
 
-        {/* Course Cards */}
         <h2 className="text-2xl font-bold mt-10 mb-6 text-slate-800">
           Our Popular Courses
         </h2>
 
         {loading ? (
-          <p className="text-center p-8">
-            Loading courses...
-          </p>
+          <p className="text-center p-8">Loading courses...</p>
         ) : courses.length === 0 ? (
           <p className="text-center bg-white rounded-xl p-8">
             No courses available. Please add a course.
           </p>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-7">
-
             {courses.map(course => (
               <div
                 key={course.id}
                 className="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition duration-300 hover:-translate-y-1"
               >
-
                 <img
                   src={course.image || "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600"}
                   alt={course.name}
@@ -246,7 +229,6 @@ function CourseManagement() {
                 />
 
                 <div className="p-5">
-
                   <span className="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-xs font-bold">
                     COURSE
                   </span>
@@ -260,7 +242,6 @@ function CourseManagement() {
                   </p>
 
                   <div className="flex gap-3 mt-5">
-
                     <button
                       onClick={() => editCourse(course)}
                       className="flex-1 bg-blue-600 text-white p-3 rounded-lg hover:bg-blue-700"
@@ -276,15 +257,12 @@ function CourseManagement() {
                       <Trash2 size={17} className="inline mr-2" />
                       Delete
                     </button>
-
                   </div>
                 </div>
               </div>
             ))}
-
           </div>
         )}
-
       </div>
     </div>
   );

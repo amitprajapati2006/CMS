@@ -14,7 +14,7 @@ import {
   Trash2
 } from "lucide-react";
 
-const API_URL = "http://127.0.0.1:8000/api";
+const API_URL  = "https://cms-wp6l.onrender.com/api";
 
 function Dashboard() {
   const [courses, setCourses] = useState([]);

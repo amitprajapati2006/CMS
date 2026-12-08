@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { useNavigate, Link, useLocation } from "react-router-dom";
 import { GraduationCap, Mail, Lock, User } from "lucide-react";
 
-const API = "http://127.0.0.1:8000/api";
+const API = "https://cms-wp6l.onrender.com/api";
 
 function Login() {
   const navigate = useNavigate();
